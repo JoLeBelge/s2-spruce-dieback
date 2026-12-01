@@ -1,6 +1,6 @@
 #ifndef TS1POS_H
 #define TS1POS_H
-#include "date.h"
+#include "../third-party/date/include/date/date.h"
 #include <iostream>
 #include "map"
 #include "tuiles2OneDate.h"

@@ -79,7 +79,7 @@ void tuileS2OneDate::download(){
     system(get_product.c_str());
 }
 
-void tuileS2OneDate::nettoyeArchive(){
+/*void tuileS2OneDate::nettoyeArchive(){
 
     // nicolas semble dire qu'il y a 10 bandes+6 masques+1 MTD (tkpn) fichiers à garder, détection sur base de leurs noms
 
@@ -105,7 +105,7 @@ void tuileS2OneDate::nettoyeArchive(){
         //std::cout << " j'ai supprimé " << c << " éléments de l'archive " << std::endl;
         zf.close();
     }
-}
+}*/
 
 void tuileS2OneDate::decompresse(){
     // il faut décompresser dans le directory

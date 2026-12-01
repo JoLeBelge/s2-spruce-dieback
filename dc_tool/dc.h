@@ -27,14 +27,14 @@ public:
     // index = vocable force = une bande spectral ou un indice spectral
     std::map<std::tuple<int, int>, std::vector<double> > exportIndex2txt(int idx, bool inverseUV=false);
 
-    int writeIndexInSits_cube(int idx, std::string outDir, int posPix0);
+    int writeIndexInDecoy_cube(int idx, std::string outDir, int posPix0);
 
-    void exportIndex2Sits_cube(std::string dirOut, int idx);
+    void exportIndex2Decoy_cube(std::string dirOut, int idx);
 
     void exportComputedVI2Sits_cube(std::string dirOut, int vi_num);
     void getTransform(double * tr);
 
-    void l3tol2(std::string dirOut);
+    //void l3tol2(std::string dirOut);
     int maskStat();
 
     std::string getName(){return name;}

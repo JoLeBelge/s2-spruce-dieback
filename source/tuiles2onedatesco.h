@@ -16,6 +16,7 @@ class tuileS2OneDateSco : public tuileS2OneDate
 {
 public:
     tuileS2OneDateSco(tuileS2OneDate * t):tuileS2OneDate(t){}
+    tuileS2OneDateSco():tuileS2OneDate(){}
 
     void computeCR();
     //crée une couche qui normalise le CR par le CR sensé être ok pour cette date ; sera plus facile à manipuler

@@ -302,7 +302,7 @@ std::map<std::tuple<int, int>, std::vector<double>> dc::exportIndex2txt(int idx,
     return mTS;
 }
 
-void dc::exportIndex2Sits_cube(std::string dirOut,int idx){
+void dc::exportIndex2Decoy_cube(std::string dirOut,int idx){
     std::cout<< "exportIndex2Sits_cube " << phl->tsa.index_name[idx] << " to directory " << dirOut << std::endl;
 
     std::string bandName=mIndexName2Band.at(phl->tsa.index_name[idx]);
@@ -369,7 +369,7 @@ void dc::exportIndex2Sits_cube(std::string dirOut,int idx){
 }
 
 // ajoute la série temporelle dans un DC sits de raster existant en commancant à la position posPix0
-int dc::writeIndexInSits_cube(int idx, std::string outDir, int posPix0){
+int dc::writeIndexInDecoy_cube(int idx, std::string outDir, int posPix0){
 
     std::cout<< "writeIndexInSits_cube, index " << phl->tsa.index_name[idx] << " and pos first pixel " << posPix0 << std::endl;
     char fname[NPOW_10];

@@ -4,15 +4,16 @@
 #include "rapidjson/writer.h"
 #include "rapidjson/document.h"
 #include "rapidjson/stringbuffer.h"
-#include "rapidxml/rapidxml.hpp"
+#include "../third-party/rapidxml/rapidxml.hpp"
 #include "iostream"
 #include <sstream>
 #include <fstream>
-#include "date.h"
+#include "../third-party/date/include/date/date.h"
+#include <boost/spirit/include/classic_file_iterator.hpp>
 #include <boost/filesystem.hpp>
 #include <boost/spirit/include/qi.hpp>
 #include "boost/program_options.hpp"
-#include "./libzippp/src/libzippp.h"
+//#include "../third-party/libzippp/src/libzippp.h"
 #include <execution>
 #include "rasterfile.h"
 
@@ -22,7 +23,7 @@
 
 namespace po = boost::program_options;
 namespace qi = boost::spirit::qi;
-using namespace libzippp;
+//using namespace libzippp;
 using namespace rapidjson;
 using namespace rapidxml;
 using namespace date;
@@ -41,10 +42,6 @@ double getCRtheorique(year_month_day ymd);
 
 
 std::string getNameMasqueEP(int i=1);
-
-// sert pour le téléchargement d'une tuile
-
-// je voulais faire une classe de base pour toutes mes applis, puis un hériatage pour tuileS2 Sco, tuileS2 composition, mais jai ma classe "catalogue" qui doit avoir comme membre un vecteur d'objet identique (entre catalogue Sco et catalogue Compo), sinon ces catalogues n'ont plus rien à partager.
 
 class tuileS2OneDate
 {
@@ -115,7 +112,7 @@ public:
     double mXmin, mYmin, mXmax,mYmax; // upper left X and Y
 
     void download();
-    void nettoyeArchive();
+    //void nettoyeArchive();
     void readXML();
     void readXML(std::string aXMLfile);
     void decompresse();

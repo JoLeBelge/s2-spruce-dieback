@@ -24,3 +24,5 @@ s2_postProcess/s2_postProcess.pro.user
 s2_postProcess/s2_postProcess.pro.user*
 s2_postProcess/s2_postProcess.user
 dc_tool/*.user
+*/.qtcreator/
+*/*.pro.user*

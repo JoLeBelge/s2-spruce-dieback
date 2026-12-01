@@ -174,7 +174,7 @@ void dcs::exportDC2Sits_local(std::string dirOut){
         boost::filesystem::create_directory(dir);
         if(1){
             for (int idx=0; idx<phl->tsa.n; idx++){
-                datacube.exportIndex2Sits_cube(dir.string(),idx);
+                datacube.exportIndex2Decoy_cube(dir.string(),idx);
             }
         }
 
@@ -325,7 +325,7 @@ void dcs::exportallDC2OneSits_local(std::string dirOut, std::string aOut){
     nb=0;
     for (dc datacube : alldc){
         for (int idx=0; idx<phl->tsa.n; idx++){
-            nb= datacube.writeIndexInSits_cube(idx, dirOut,pix);
+            nb= datacube.writeIndexInDecoy_cube(idx, dirOut,pix);
         }
         std::cout << "pixels pour datacube " << datacube.tileX << ", " << datacube.tileY << ": " << nb << "." << std::endl;
 
@@ -374,11 +374,11 @@ void dcs::level3ToDo(){
     }
 }
 
-void dcs::l3tol2(std::string dirOut){
+/*void dcs::l3tol2(std::string dirOut){
     std::cout <<" l3 to l2 " << std::endl;
     for (dc datacube : alldc){
         std::cout <<"one dc " << std::endl;
         datacube.l3tol2(dirOut);
     }
-}
+}*/
 

@@ -7,15 +7,6 @@
 namespace po = boost::program_options;
 using namespace std;
 
-//./dc_tool --param_hl /home/jo/Documents/S2/param/dc_tool_param.prm --dirOut /home/jo/Documents/S2/dc_tool_out/ --input_gpkg /home/jo/Documents/OGF/deperissementCH/houppier/dead_trees_from_ortho_v2.gpkg --input_zone_gpkg /home/jo/Documents/OGF/deperissementCH/houppier/grille_1ha_chenaie_selected.gpkg
-
-// ./dc_tool --param_hl /home/jo/Documents/S2/param/dc_tool_param.prm --dirOut /home/jo/Documents/S2/dc_tool_out/ --input_gpkg /home/jo/Documents/OGF/deperissementCH/houppier/dead_trees_from_ortho_v2.gpkg --input_zone_gpkg /home/jo/Documents/OGF/deperissementCH/houppier/grille_1ha_chenaie_selected.gpkg
-
-
-
-
-//./dc_tool --param_hl /home/jo/Documents/S2/param/dc_tool_param.prm --dirOut /home/jo/Documents/S2/dc_tool_out/sits/ --mode 2
-
 int main(int argc, char *argv[])
 {
     po::options_description desc("Allowed options");
@@ -64,22 +55,6 @@ int main(int argc, char *argv[])
         }
         break;
     }
-    case 2:{
-         if(vm.count("outName")){
-        allcube.exportallDC2OneSits_local(vm["dirOut"].as<std::string>(),vm["outName"].as<std::string>() );
-         } else { allcube.exportallDC2OneSits_local(vm["dirOut"].as<std::string>());}
-        break;
-    }
-    case 3:{
-        // finalement je peux beaucoup plus simplement utiliser
-        // TSI avec exploded=T
-        // puis
-        // mm3d MyRename "[0-9]*-[0-9]*_001-365_HL_TSA_SEN2L_(.*)_TSI_([0-9][0-9][0-9][0-9])([0-9][0-9])([0-9][0-9]).tif" "SEN2L_FORCETSI_T1_\$1_\$2-\$3-\$4.tif" Exe=0
-        // pour avoir un format sits ready to process!
-
-        allcube.exportDC2Sits_local(vm["dirOut"].as<std::string>());
-        break;
-    }
 
     case 4:{
         // generate tile allowed list based on composition map
@@ -87,14 +62,14 @@ int main(int argc, char *argv[])
         allcube.maskStat();
         break;
     }
-
+    /* old - i do not use udf eventually, but a python code to perform prediction
     case 5:{
         // micmic level2-force from level3-TSI for using udf entry point in force but with tsa output. See discussion on github forum
         std::cout << " micmic level2-force from level3-TSI " << std::endl;
         allcube.l3tol2(vm["dirOut"].as<std::string>());
         //allcube.l3tol2(phl->d_higher);
         break;
-    }
+    }*/
 
     case 6:{
         // checkpointing que Force n'as pas...

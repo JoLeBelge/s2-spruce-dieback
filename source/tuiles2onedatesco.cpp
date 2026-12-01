@@ -267,28 +267,6 @@ void tuileS2OneDateSco::masqueSpecifique(){
     } else { std::cout << "fichiers introuvables " << m << " , " << SWIR1 << " , " << v << std::endl;}
 
     if (boost::filesystem::exists(out)){ r_solnu = std::make_unique<rasterFiles>(out);}
-
-    if (0){
-        // nuage - mais trop restrictif pour moi, je ne vais pas l'utiliser tout de suite.
-        // après c'est peut-être une combinaison des nuages et des ombres qui sont détectés.
-        // Nicolas me dis que les masques nuages de théia sont pas parfait, sourtout pour les anciennes dates.
-        std::string out2=interDirName+"mask_R1_cloudINRAE.tif";
-
-        // check que le fichier n'existe pas
-        if ((!boost::filesystem::exists(out2) | overw) && boost::filesystem::exists(out)&& boost::filesystem::exists(v)&& boost::filesystem::exists(NIRa) && boost::filesystem::exists(b) && boost::filesystem::exists(r)){
-            //im 1 = masque solnul
-            //im 2 = green
-            //im 3 = nira
-            //im 4 = red
-            //im5 = bleu
-
-            std::string exp("im1b1==1 and ((im2b1/(im3b1+im4b1+im2b1)) > 0.15 and im5b1/10000.0>0.04) ? 1 : 0");
-            std::string aCommand(path_otb+"otbcli_BandMathX -il "+out+ " " + v + " " + NIRa + " " + r + " " +b+ " -out '"+ out2 + compr_otb+"' uint8 -exp '"+exp+"' -ram 5000 -progress 0");
-            //std::cout << aCommand << std::endl;
-            //system(aCommand.c_str());
-            //otbcli_BinaryMorphologicalOperation -in qb_RoadExtract.tif -out opened.tif -channel 1 -xradius 5 -yradius 5 -filter erode
-        }
-    }
 }
 
 std::string tuileS2OneDateSco::getRasterCRnormName() const{
