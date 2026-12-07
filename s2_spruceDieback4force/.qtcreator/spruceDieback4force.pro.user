@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE QtCreatorProject>
-<!-- Written by QtCreator 18.0.2, 2026-11-30T15:03:24. -->
+<!-- Written by QtCreator 18.0.2, 2026-12-07T09:23:06. -->
 <qtcreator>
  <data>
   <variable>EnvironmentId</variable>
@@ -169,7 +169,7 @@
      <value type="QString" key="ProjectExplorer.RunConfiguration.BuildKey">/home/jo/app/s2/s2_spruceDieback4force/spruceDieback4force.pro</value>
      <value type="bool" key="ProjectExplorer.RunConfiguration.Customized">true</value>
      <value type="QString" key="ProjectExplorer.RunConfiguration.UniqueId"></value>
-     <value type="QString" key="RunConfiguration.Arguments">--param_hl &quot;/home/jo/Documents/S2/param/s2_spruce.prm&quot;</value>
+     <value type="QString" key="RunConfiguration.Arguments">--param_hl &quot;/home/jo/Documents/S2/param/s2Spruce4Force.prm&quot; --xmlIn &quot;/home/jo/Documents/S2/param/xml_s2Spruce4Force.xml&quot;</value>
      <value type="bool" key="RunConfiguration.UseCppDebuggerAuto">true</value>
      <value type="bool" key="RunConfiguration.UseLibrarySearchPath">true</value>
      <value type="bool" key="RunConfiguration.UseQmlDebuggerAuto">true</value>
@@ -208,7 +208,7 @@
     <value type="QString" key="ProjectExplorer.RunConfiguration.BuildKey">/home/jo/app/s2/s2_spruceDieback4force/spruceDieback4force.pro</value>
     <value type="bool" key="ProjectExplorer.RunConfiguration.Customized">true</value>
     <value type="QString" key="ProjectExplorer.RunConfiguration.UniqueId"></value>
-    <value type="QString" key="RunConfiguration.Arguments">--param_hl &quot;/home/jo/Documents/S2/param/s2_spruce.prm&quot;</value>
+    <value type="QString" key="RunConfiguration.Arguments">--param_hl &quot;/home/jo/Documents/S2/param/s2Spruce4Force.prm&quot; --xmlIn &quot;/home/jo/Documents/S2/param/xml_s2Spruce4Force.xml&quot;</value>
     <value type="bool" key="RunConfiguration.UseCppDebuggerAuto">true</value>
     <value type="bool" key="RunConfiguration.UseLibrarySearchPath">true</value>
     <value type="bool" key="RunConfiguration.UseQmlDebuggerAuto">true</value>

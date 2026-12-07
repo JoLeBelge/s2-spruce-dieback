@@ -3,21 +3,19 @@ CONFIG += console c++17
 CONFIG -= app_bundle
 CONFIG -= qt
 TARGET = s2_spruceDieback4force
-#QMAKE_LFLAGS+=-fopenmp
-#QMAKE_CXXFLAGS+=-fopenmp
+-DMACRO=new_value
 
 LIBS = -lboost_program_options -ltbb -fopenmp -lboost_filesystem -ljansson
 
-LIBS += -L$$PWD/usr/include/ -lsqlite3
-LIBS += -L$$PWD/usr/include/gdal/ -lgdal
+LIBS += -L/usr/include/gdal/ -lgdal
 
 INCLUDEPATH += /usr/include/gdal/
 DEPENDPATH += /usr/include/gdal/
 
-INCLUDEPATH += $$PWD../third-party/libzipp/src/
-DEPENDPATH += $$PWD../third-party/libzipp/src/
-INCLUDEPATH += $$PWD../third-party/rapidxml/
-DEPENDPATH += $$PWD../third-party/rapidxml/
+INCLUDEPATH += $$PWD/../third-party/libzipp/src/
+DEPENDPATH += $$PWD/../third-party/libzipp/src/
+INCLUDEPATH += $$PWD/../third-party/rapidxml/
+DEPENDPATH += $$PWD/../third-party/rapidxml/
 
 INCLUDEPATH += /usr/include/date/include/date
 DEPENDPATH += /usr/include/date/include/date
@@ -35,8 +33,9 @@ HEADERS += \
     ../source/rasterfile.h \
     ../source/ts1pos.h \
     ../third-party/date/include/date/date.h\
-    ../source/tuiles2OneDate.h \
-    ../source/tuiles2onedatesco.h\
+ #   ../source/tuiles2OneDate.h \
+    ardOneDate.h \
+ #   ../source/tuiles2onedatesco.h\
     dc_barkbeetle.h\
     ../../force/src/modules/cross-level/alloc-cl.h\
     ../../force/src/modules/cross-level/cite-cl.h\
@@ -50,7 +49,6 @@ HEADERS += \
     ../../force/src/modules/cross-level/konami-cl.h\
     ../../force/src/modules/cross-level/lock-cl.h\
     ../../force/src/modules/cross-level/param-cl.h\
-    ../../force/src/modules/cross-level/quality-cl.h\
     ../../force/src/modules/cross-level/queue-cl.h\
     ../../force/src/modules/cross-level/read-cl.h\
     ../../force/src/modules/cross-level/string-cl.h\
@@ -64,17 +62,16 @@ HEADERS += \
     ../../force/src/modules/cross-level/json-cl.h \
     ../../force/src/modules/higher-level/read-ard-hl.h \
     ../../force/src/modules/cross-level/brick_base-cl.h \
-    ../../force/src/modules/cross-level/cube-cl.h\
     ../../force/src/modules/cross-level/imagefuns-cl.h\
     ../../force/src/modules/cross-level/quality-cl.h\
     ../../force/src/modules/cross-level/warp-cl.h \
 
-
 SOURCES += main.cpp \
     ../source/rasterfile.cpp \
     ../source/ts1pos.cpp \
-    ../source/tuiles2OneDate.cpp \
-    ../source/tuiles2onedatesco.cpp \
+    ardOneDate.cpp \
+#    ../source/tuiles2OneDate.cpp \
+#    ../source/tuiles2onedatesco.cpp \
     dc_barkbeetle.cpp \
     ../../force/src/modules/higher-level/param-hl.c \
 
@@ -102,7 +99,5 @@ SOURCES += ../../force/src/modules/cross-level/alloc-cl.c\
 ../../force/src/modules/cross-level/json-cl.c \
 ../../force/src/modules/higher-level/read-ard-hl.c \
 ../../force/src/modules/cross-level/brick_base-cl.c \
-../../force/src/modules/cross-level/cube-cl.c\
 ../../force/src/modules/cross-level/imagefuns-cl.c\
-../../force/src/modules/cross-level/quality-cl.c\
-../../force/src/modules/cross-level/warp-cl.c \
+../../force/src/modules/cross-level/warp-cl.cpp \

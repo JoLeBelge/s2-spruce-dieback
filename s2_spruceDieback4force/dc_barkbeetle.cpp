@@ -1,5 +1,5 @@
 #include "dc_barkbeetle.h"
-//extern std::map<std::string, std::string> mIndexName2Band;
+
 bool mDebug(0);
 
 dcs::dcs(par_hl_t *param):phl(param)
@@ -7,54 +7,40 @@ dcs::dcs(par_hl_t *param):phl(param)
     int *allow_x = NULL, *allow_y = NULL, allow_k;
 
     // read tile allow-list
-    if (tile_readlist(phl->f_tile, &allow_x, &allow_y, &allow_k) != SUCCESS){
-        printf("Reading tile file failed!");
+    if (boost::filesystem::exists(phl->f_tile)){
 
-        //force-cube.sh donne un exemple de création de la liste des tuiles sur base de la définition du dc
-        // mais je n'arrive pas à comprendre vite du coup je vais lire le shp grid pour aller plus vite
+        if (tile_readlist(phl->f_tile, &allow_x, &allow_y, &allow_k) != SUCCESS){
+            printf("Reading tile file failed!");
+        } else  {
 
-        std::string grid =std::string(phl->d_lower)+"/grid.kml";
-        std::cout << "reading grid " << grid << std::endl;
-        GDALAllRegister();
-        std::cout << "grid " << grid.c_str() << std::endl;
-        GDALDataset * DS =  (GDALDataset*) GDALOpenEx( grid.c_str(), GDAL_OF_VECTOR | GDAL_OF_READONLY, NULL, NULL, NULL );
-        OGRFeature *poFeature;
-        std::cout << "looping "<< std::endl;
-        std::cout << " tile X range :"  <<phl->tx[0] << " to "<<phl->tx[1] << std::endl;
-        std::cout << " tile Y range :"  <<phl->ty[0] << " to "<<phl->ty[1] << std::endl;
-        while( (poFeature = DS->GetLayer(0)->GetNextFeature()) != NULL )
-        {
-            int x=poFeature->GetFieldAsInteger("Tile_X");
-            int y=poFeature->GetFieldAsInteger("Tile_Y");
-            if (phl->tx[0] < x+1 & phl->tx[1] > x-1 & phl->ty[0] < y+1 & phl->ty[1] > y-1){
 
-                dc datacube(phl,x,y);
-                alldc.push_back(datacube);
-            } else {
-                std::cout << " tuile " << x << ", " << y << " n'est pas dans tile_range" << std::endl;
+            for (int i(0); i<allow_k;i++){
+
+                if (phl->tx[0] < allow_x[i]+1 & phl->tx[1] > allow_x[i]-1 & phl->ty[0] < allow_y[i]+1 & phl->ty[1] > allow_y[i]-1){
+                    std::cout << "allow_x " << allow_x[i] << ", allow_y " << allow_y[i]<< std::endl;
+
+                    dc datacube(phl, allow_x[i],allow_y[i]);
+                    if (datacube.L2ARDexist()){
+                        alldc.push_back(datacube);
+                    } else {
+                        std::cout << "datacube " << datacube.dirName << "n'existe pas!" << std::endl;
+                    }
+                }
             }
+            std::cout << "Inititalisation des datacubes ; " << alldc.size() << " tuiles" << std::endl;
+
         }
-        GDALClose(DS);
-
-    } else  {
-
+    } else {
         std::cout << " tile X range :"  <<phl->tx[0] << " to "<<phl->tx[1] << std::endl;
         std::cout << " tile Y range :"  <<phl->ty[0] << " to "<<phl->ty[1] << std::endl;
-        for (int i(0); i<allow_k;i++){
-
-            if (phl->tx[0] < allow_x[i]+1 & phl->tx[1] > allow_x[i]-1 & phl->ty[0] < allow_y[i]+1 & phl->ty[1] > allow_y[i]-1){
-                std::cout << "allow_x " << allow_x[i] << ", allow_y " << allow_y[i]<< std::endl;
-
-                dc datacube(phl, allow_x[i],allow_y[i]);
+        for (int x=phl->tx[0]; x < phl->tx[1];x++){
+            for (int y=phl->ty[0]; y < phl->ty[1];y++){
+                dc datacube(phl, x,y);
                 if (datacube.L2ARDexist()){
                     alldc.push_back(datacube);
-                } else {
-                    std::cout << "datacube " << datacube.dirName << "n'existe pas!" << std::endl;
                 }
             }
         }
-        std::cout << "Inititalisation des datacubes ; " << alldc.size() << " tuiles" << std::endl;
-
     }
 
 }
@@ -65,6 +51,12 @@ void dcs::detectScolyte(){
         std::cout <<"one dc " << std::endl;
         datacube.detectScolyte();
     }
+}
+
+std::string dc::getNameMasque(){
+    char aname[NPOW_10];
+    snprintf(aname, NPOW_10, "%s/X%04d_Y%04d/%s", phl->d_mask, tileX, tileY,phl->b_mask);
+    return aname;
 }
 
 dc::dc(par_hl_t *param, int &x, int &y):phl(param), tileX(x), tileY(y)
@@ -90,41 +82,33 @@ dc::dc(par_hl_t *param, int &x, int &y):phl(param), tileX(x), tileY(y)
     tulx= origin.getX() + tile_size*x;
     tuly= origin.getY() - tile_size*y;
 
-    std::istringstream in1{d1},in2{d2};
-    date::year_month_day dfirst;
-    date::year_month_day dlast;
-    in1 >> date::parse("%F", dfirst);
-    in2 >> date::parse("%F", dlast);
+    for (int t=phl->date_range[0].year;t<phl->date_range[1].year;t++){
+        mYs.push_back(t);
+    }
 
     //list_ard pour avoir un listing des ARD level2?
     dir_t dir;
     char bname[NPOW_10];
     // get ARD file listing, skip if tile is empty
-    if (list_ard(mX, mY, &phl->sen, phl, &dir) != FAILURE){
+    date_t adate;
+    if (list_ard(tileX, tileY, &phl->sen, phl, &dir) != FAILURE){
         for (int t=0; t<dir.n; t++){
             // read main product
-                copy_string(bname, 1024, dir.list[t]);
-                concat_string_2(fname, NPOW_10, dir.name, bname, "/");
-    }
+            copy_string(bname, 1024, dir.list[t]);
+            concat_string_2(fname, NPOW_10, dir.name, bname, "/");
+            if (date_from_string(&adate, bname) != SUCCESS){
+                printf("getting date of ARD failed (%s)\n", bname);
+                exit(FAILURE);
+            }
+            char outdir[NPOW_10];
+            snprintf(outdir, NPOW_10, "%s/X%04d_Y%04d", phl->d_higher, tileX, tileY);
+
+            ardOneDate * ard=new ardOneDate(adate,fname,outdir);
+            mVProdutsOK.push_back(ard);
+        }
     }
 
-    /*for(auto & p : boost::filesystem::directory_iterator(dirName)){
-        std::string aL2ARDName= p.path().filename().string();
-        if (aL2ARDName.substr(21,3)=="BOA"){
-            // vérifier que c'est un BOA et extraire la date de prise de vue du nom
-            tuileS2OneDateSco * t=new tuileS2OneDateSco();
-            //t->readXML();
-            int d=std::stoi(aL2ARDName.substr(6,2));
-            int m=std::stoi(aL2ARDName.substr(4,2));
-            int y=std::stoi(aL2ARDName.substr(0,4));
-            year_month_day ymd(year{y},month{m},day{d});
-            t->mDate=ymd;
-            t->mPtrDate=&t->mDate;
-            if (t->getymd() > dfirst && t->getymd() < dlast){
-                mVProdutsOK.push_back(t);
-            } else if (mDebug){ std::cout << "prise de vue " << t->getDate() << " pas prise en compte , date1  " << dfirst <<" , date 2 " << dlast<< std::endl;}
-        }
-    }*/
+
 }
 
 bool dc::L2ARDexist(){
@@ -133,20 +117,15 @@ bool dc::L2ARDexist(){
 
 void dc::detectScolyte(){
     std::cout << "datacube tile " <<name << std::endl;
-
     std::for_each(
-        std::execution::seq,
         mVProdutsOK.begin(),
         mVProdutsOK.end(),
-        [](tuileS2OneDateSco * t)
+        [](ardOneDate * t)
         {
-            t->computeCR();
+            t->computeNormaliseCR();
             t->masqueSpecifique();
-            t->normaliseCR();
-            t->createRastEtat();
-            if (mDebug){std::cout << std::endl ;}
+            //t->normaliseCR();
         });
-
     analyseTS();
 }
 
@@ -168,7 +147,7 @@ void dc::analyseTS(){
 #pragma omp parallel //num_threads(8)
             {
 #pragma omp for
-                for (tuileS2OneDateSco * t : mVProdutsOK){
+                for (ardOneDate * t : mVProdutsOK){
                     t->readCRnormLine(row);
                     t->readMasqLine(row);
                     t->computeCodeLine();
@@ -182,8 +161,8 @@ void dc::analyseTS(){
                 for (int col : aVCol){
 
                     TS1Pos ts(row,col,&mYs,nb, mVProdutsOK);
-                    for (const tuileS2OneDateSco * t : mVProdutsOK){
-                        ts.add1Date(t->getymdPt(),t->getCodeLine(col));
+                    for (const ardOneDate * t : mVProdutsOK){
+                        ts.add1Date(t->getymdPt(),t->scanLineCode[col]);
                     }
                     ts.nettoyer();
                     ts.analyse();
@@ -208,12 +187,36 @@ bool dc::openDS(){
     const char *pszFormat = "MEM";
     GDALDriver *pDriver= GetGDALDriverManager()->GetDriverByName(pszFormat);
     const char * ch="immem";
+    char aname[NPOW_10];
+    snprintf(aname, NPOW_10, "%s/X%04d_Y%04d/", phl->d_mask,tileX,tileY);
+    if(!boost::filesystem::exists(aname)){boost::filesystem::create_directory(aname);}
+
+    if (!boost::filesystem::exists(getNameMasque())){
+        GDALDataset * aDS= (GDALDataset *) GDALOpen( mVProdutsOK.at(0)->fname.c_str(), GA_ReadOnly );
+        const char *pszFormat = "GTiff";
+        GDALDriver *poDriver = GetGDALDriverManager()->GetDriverByName(pszFormat);
+        GDALDataset * poDstDS= poDriver->Create(getNameMasque().c_str(), mVProdutsOK.at(0)->mXSize,mVProdutsOK.at(0)->mYSize, 1, GDT_Byte , NULL);
+        poDstDS->SetProjection( aDS->GetProjectionRef() );
+        double transform[6];
+        aDS->GetGeoTransform(transform);
+        poDstDS->SetGeoTransform( transform );
+        //float *scanPix = (float *) CPLMalloc( sizeof( float ) * 1 );
+        //scanPix[0] = 1;
+        //poDstDS->GetRasterBand(1)->RasterIO( GF_Write, 0, 0, mVProdutsOK.at(0)->mXSize, mVProdutsOK.at(0)->mYSize, scanPix, mVProdutsOK.at(0)->mXSize, mVProdutsOK.at(0)->mYSize,GDT_Byte, 0, 0 );
+        poDstDS->GetRasterBand(1)->Fill(1);
+        GDALClose(aDS);
+        GDALClose(poDstDS);
+        //CPLFree(scanPix);
+    }
     GDALDataset * mask=(GDALDataset *) GDALOpen( getNameMasque().c_str(), GA_ReadOnly );
     if (mask==NULL){
         std::cout << "masque EP pas lu correctement" << std::endl;
         return 0;
     }
+
     mDSmaskR1= pDriver->CreateCopy( ch,mask,FALSE, NULL,NULL, NULL );
+
+
     mX=mask->GetRasterBand(1)->GetXSize();
     mY=mask->GetRasterBand(1)->GetYSize();
     scanPix=(float *) CPLMalloc( sizeof( float ) * 1 );
@@ -223,7 +226,7 @@ bool dc::openDS(){
         return 0;
     }
     int c(0);
-    for (tuileS2OneDateSco * t : mVProdutsOK){
+    for (ardOneDate * t : mVProdutsOK){
         // si une seule tuile pose un problème lors du chargement des dataset, on annule tout les traitement
         if (!t->openDS()){
             // fermer tout les datasets des tuiles déjà passée en revue précédemment
@@ -258,7 +261,7 @@ bool dc::openDS(){
 
 void dc::closeDS(){
     std::cout << "fermeture de tout les raster de la TS" << std::endl;
-    for (tuileS2OneDateSco * t : mVProdutsOK){
+    for (ardOneDate * t : mVProdutsOK){
         t->closeDS();
     }
     if( mDSmaskR1 != NULL){ GDALClose( mDSmaskR1 );}

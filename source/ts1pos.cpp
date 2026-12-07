@@ -1,6 +1,5 @@
 #include "ts1pos.h"
 
-bool debugDetail(1); // affiche l'ensemble des valeurs de bandes en plus des codes état/ redondant avec mDebug
 int nbDaysStress(90);
 int mPrintDetail(0);
 std::string globResXYTest("toto");
@@ -135,7 +134,6 @@ void TS1Pos::analyse(){
     // je crée une classe supplémentaire pour les détecter. Avant ils étaient en stress temporaire en alternance avec état normal en été seulement
     //std::cout << " detect melange" << std::endl;
     detectMelange();
-
 
     // maintenant, je vais résumer l'état pour chaque année afin d'exporter des cartes annuelles.
     for (auto kv : mVRes){
@@ -294,7 +292,6 @@ void TS1Pos::detectMelange(){
     }
 }
 
-
 // on ajoute par après une regle ; si plus de x mois stressé, on empêche le retour à la normale
 void TS1Pos::restrictRetourNorm(){
     // premier état stress temporaire
@@ -348,11 +345,6 @@ void TS1Pos::concateneEtat(std::vector<year_month_day> * aVD, std::vector<int> *
         posToMerge.push_back(c);
 
     }
-    /* debug
-     std::cout << "TS1Pos::concateneEtat \n Date moyenne ; Etat " << std::endl;
-     for (int c(0); c<aVE->size(); c++){
-         std::cout << aVE->at(c) << " , " << aVD->at(c) << std::endl;
-     }*/
 }
 
 void TS1Pos::nettoyer(){
@@ -368,24 +360,6 @@ void TS1Pos::nettoyer(){
             i--;
         }
     }
-}
-
-// fait ç'est très long de faire ça, en toute logique. car il y a beaucoup d'année..
-void TS1Pos::writeIntermediateRes1pos(){
-    // boucle sur les tuileOneDate
-    // un scanpix qui est redéfini à chaque fois car sinon il sera partagé durant le calcul en parallèle et ça va provoquer des merdes par moment
-    float * scanPix2=(float *) CPLMalloc( sizeof( float ) * 1 );
-
-    int c(0);
-
-    for (tuileS2OneDateSco * t : mVPtrTS2){
-        //scanPix2[0]=mVEtat.at(c);
-        //t->mDSetatInit->GetRasterBand(1)->RasterIO( GF_Write,  mV,mU,1,1,scanPix2, 1, 1,GDT_Float32, 0, 0 );
-        scanPix2[0]=mVEtatFin.at(c);
-        t->mDSetatFinal->GetRasterBand(1)->RasterIO( GF_Write,  mV,mU,1,1,scanPix2 , 1, 1,GDT_Float32, 0, 0 );
-    c++;
-    }
-    CPLFree(scanPix2);
 }
 
 // rendre plus rapide. Comparaison des voisins direct d'abor?
@@ -439,13 +413,12 @@ int TS1Pos::filtreVoisinDirect(int i, int val){
     return aRes;
 }
 
-// en fait c'est débile car j'ai déjà fait le test de 3 valeurs consécutives dans le premier filtre!! a mais non il y a aussi l'idée du filtre voisin, donc on a des situation ou j'ai 2 fois un code stress consécutif.
 int TS1Pos::getEtatPourAnnee(int y){
     int aRes(1);
     // récupère un vecteur de code d'état qui correspond à cette année
     year ay{y}, ayP1{y+1};
 
-      if (mDebug){std::cout << " get Etat pour Année " << y << std::endl;}
+    //if (mDebug){std::cout << " get Etat pour Année " << y << std::endl;}
 
     std::vector<int> etat;
     int i(0);
@@ -453,13 +426,7 @@ int TS1Pos::getEtatPourAnnee(int y){
 
         if ( (ymd->year()==ay && ymd->month()>avril ) | (ymd->year()==ayP1 && ymd->month()<mai) ){
             etat.push_back(mVEtatFin.at(i));
-
-           if (mDebug){std::cout << " ajout date " << *ymd << std::endl;}
-            // on rajoute deux dates car si on observe un stress scolyte en décembre, suivi de deux autres l'année d'après, on veux le savoir.
-            /*if (i+1<mVDates.size() && mVDates.at(i+1)->year()>ay && mVEtatFin.at(i)==2){
-                etat.push_back(mVEtatFin.at(i+1));
-                if (i+2<mVDates.size() && mVEtatFin.at(i+1)==2
-            }*/
+           //if (mDebug){std::cout << " ajout date " << *ymd << std::endl;}
         }
         i++;
     }
@@ -539,228 +506,10 @@ void TS1Pos::printDetail(){
     }
 }
 
-// j'aimerai que cela fonctionne au moins partiellement pour une position qui serai en dehors du masque utilisé
-void TS1PosTest::add1Date(int code, tuileS2OneDate * t){
-    //std::cout << " TS1PosTest :: add one date " << std::endl;
-    mVDates.at(c)=t->getymdPt();
-    mVEtat.at(c)=code;
-    //mVCRSWIR.at(c)=t->getCRSWIR(pt_);
-
-
-    rasterFiles r_b2(t->getRasterR1Name("2"));
-    mVB2.at(c)=r_b2.getValue(pt_.X(),pt_.Y(),1)/10000.0;
-    rasterFiles r_b3(t->getRasterR1Name("3"));
-    mVB3.at(c)=r_b3.getValue(pt_.X(),pt_.Y(),1)/10000.0;
-    rasterFiles r_b4(t->getRasterR1Name("4"));
-    mVB4.at(c)=r_b4.getValue(pt_.X(),pt_.Y(),1)/10000.0;
-    rasterFiles r_b8A(t->getOriginalRasterR2Name("8A"));
-    mVB8A.at(c)=r_b8A.getValue(pt_.X(),pt_.Y())/10000.0;
-    rasterFiles r_b11(t->getOriginalRasterR2Name("11"));
-    mVB11.at(c)=r_b11.getValue(pt_.X(),pt_.Y())/10000.0;
-    rasterFiles r_b12(t->getOriginalRasterR2Name("12"));
-    mVB12.at(c)=r_b12.getValue(pt_.X(),pt_.Y())/10000.0;
-
-    rasterFiles r_b8(t->getRasterR1Name("8"));
-    mVB8.at(c)=r_b8.getValue(pt_.X(),pt_.Y(),1)/10000.0;
-    rasterFiles r_b5(t->getOriginalRasterR2Name("5"));
-    mVB5.at(c)=r_b5.getValue(pt_.X(),pt_.Y())/10000.0;
-    rasterFiles r_b6(t->getOriginalRasterR2Name("6"));
-    mVB6.at(c)=r_b6.getValue(pt_.X(),pt_.Y())/10000.0;
-    rasterFiles r_b7(t->getOriginalRasterR2Name("7"));
-    mVB7.at(c)=r_b7.getValue(pt_.X(),pt_.Y())/10000.0;
-
-    /* B2 bleu
- * B3 vert
- * B4 rouge
- * B8a NIRa
- * B11 SWIR1
- * B12 SWIR2
- *
- * CRSWIR = SWIR1 / ( NIRa + (lSWIR1-lNIRa)* ((SWIR2 - NIRa) / (lSWIR2-lNIRa)  )   )
- *
- * modéliation de 2 ligne droite et ratio des segment qui passent de l'absisse à la longeur d'onde SWIR 1 vers chacunes de ces 2 droites
- */
-    if (mVB12.at(c)!=-1){// dans le cas ou je tombe dans du no data, cad en dehors du masque edge
-        mVCRSWIR.at(c)=mVB11.at(c)/(mVB8A.at(c)+(1610-865)* ((mVB12.at(c)-mVB8A.at(c))/(2190-865)));
-    } else { mVCRSWIR.at(c)=-1;}
-    // attention, me retourne 1 si jamais toute les bandes sont
-    mVCRSWIRNorm.at(c)=mVCRSWIR.at(c)/getCRtheorique(*t->getymdPt());
-
-    // en procédant comme ceci j'ai des points qui ont des valeurs spectrale pour chaque bande , mais par contre je suis en dehors du masque nuage et je ne le sais pas. Donc je lis aussi ce masque pour pouvoir nettoyer par après
-    rasterFiles r_m(t->getRasterMasqGenName());
-    mVMasq.at(c)=r_m.getValue(pt_.X(),pt_.Y());
-
-    c++;
-}
-
-
-void TS1PosTest::nettoyer(){
-    // retirer les no data et noter combien on en a eu
-    //std::cout << "nettoyer le TS1PosTest" << std::endl;
-    // attention, si j'utiliser TS1Pos sur une zone en dehors du masque, je ne veux pas qu'il nettoye sinon il ne reste plus rien
-    //int c1(0),c0(mVDates.size());
-    for (int i(0);i<mVDates.size();i++){
-        //if (mVEtat.at(i)==0 && ){
-
-        // if (mVCRSWIR.at(i)==-1 |(mVEtat.at(i)==0 && mVB2.at(i)==0)){// des fois code =0 et B2 aussi mais pas B11 et B12 et CRSWIR
-        //if (mVMasq.at(i)==2 | mVMasq.at(i)==3){
-        // check que les bandes n'ont pas la valeur -10 000 (-1 car déjà facteur appliqué en amont), parceque le masque qui est calculé seulement pour l'intérieur du masque EP
-        //if ((mVMasq.at(i)==2 | mVMasq.at(i)==3) | mVB2.at(i)==-1 ){
-        if ((mVMasq.at(i)!=1 && mVMasq.at(i)!=4) ){
-
-            mVEtat.erase(mVEtat.begin() + i);
-            mVEtatFin.erase(mVEtatFin.begin() + i);
-            mVDates.erase(mVDates.begin() + i);
-
-            mVCRSWIR.erase(mVCRSWIR.begin() + i);
-            mVCRSWIRNorm.erase(mVCRSWIRNorm.begin() + i);
-            mVB2.erase(mVB2.begin() + i);
-            mVB3.erase(mVB3.begin() + i);
-            mVB4.erase(mVB4.begin() + i);
-            mVB8A.erase(mVB8A.begin() + i);
-            mVB11.erase(mVB11.begin() + i);
-            mVB12.erase(mVB12.begin() + i);
-            mVMasq.erase(mVMasq.begin() + i);
-            i--;
-            // c1++;
-        } else if (mVB2.at(i)==-1){std::cout << " no data ommited" << std::endl;}
-    }
-    //        std::cout << "nettoyage de " << c1 << " dates sur " << c0 << std::endl;
-}
-
-void TS1PosTest::printDetail(std::string aOut){
-    std::cout << "Détail série temporelle pour un point ---" <<std::endl;
-
-    if (aOut!="toto"){
-        // crée un fichier txt pour l'export des résultats
-        std::ofstream out;
-        out.open(aOut);
-
-        out << "date;etat;etatFinal;CRSWIR;CRSWIRNorm;B2;B3;B4;B8A;B11;B12\n" ;
-
-        for (int i(0);i<mVDates.size();i++){
-            out << *mVDates.at(i) << ";" << mVEtat.at(i) << ";" << mVEtatFin.at(i) << ";" << mVCRSWIR.at(i) << ";" << mVCRSWIRNorm.at(i) << ";" << mVB2.at(i) << ";" << mVB3.at(i) << ";" << mVB4.at(i) << ";" << mVB8A.at(i) << ";" << mVB11.at(i) << ";" << mVB12.at(i) <<"\n";
-        }
-        out.close();
-        std::cout << " sauvé dans fichier " << aOut << std::endl;
-    } else {
-        if (debugDetail){
-            std::cout << "date;etat;etatFinal;CRSWIR;CRSWIRNorm;B2;B3;B4;B8A;B11;B12;Masq" <<std::endl;
-            for (int i(0);i<mVDates.size();i++){
-                std::cout << *mVDates.at(i) << ";" << mVEtat.at(i) << ";" << mVEtatFin.at(i) << ";" << mVCRSWIR.at(i) << ";" << mVCRSWIRNorm.at(i) << ";" << mVB2.at(i) << ";" << mVB3.at(i) << ";" << mVB4.at(i) << ";" << mVB8A.at(i) << ";" << mVB11.at(i) << ";" << mVB12.at(i)  << ";" << mVMasq.at(i)<<std::endl;
-            }
-        } else{
-            std::cout << "date;etat;etatFinal" <<std::endl;
-            for (int i(0);i<mVDates.size();i++){
-                std::cout << *mVDates.at(i) << ";" << mVEtat.at(i) << ";" << mVEtatFin.at(i) <<std::endl;
-            }
-        }
-        std::cout << "\n annee;etat;delaisCoupe;FirstDateSco" <<std::endl;
-        for (auto kv : mVRes){
-            std::cout << kv.first << ";" << kv.second << ";" << getDelaisCoupe(kv.first) << ";" << getDelaisCoupe(kv.first,1) <<std::endl;
-        }
-    }
-}
-
-std::map<int,std::vector<double>> * TS1PosTest::summaryByTri(){
-    std::map<int,std::vector<double>> * aRes=new std::map<int,std::vector<double>>;
-    // on effectue une moyenne des radiations des bandes par trimestre
-    // en première approche, le plus simple ; sélection  pour chaques trimestres des dates qui tombent dans le trimestre puis moyenne de la radiation pour chaque bande
-    for (int tri(1);tri<5;tri++){
-        std::vector<int> vIndex=getDateIndexForTri(tri);
-        double b2(0),b3(0),b4(0),b8(0),b11(0),b12(0);
-        if (vIndex.size()>0){
-            for (int i : vIndex){
-                b2+=mVB2.at(i);
-                b3+=mVB3.at(i);
-                b4+=mVB4.at(i);
-                b8+=mVB8A.at(i);
-                b11+=mVB11.at(i);
-                b12+=mVB12.at(i);
-            }
-            // calculer la moyenne
-            b2=b2/vIndex.size();
-            b3=b3/vIndex.size();
-            b4=b4/vIndex.size();
-            b8=b8/vIndex.size();
-            b11=b11/vIndex.size();
-            b12=b12/vIndex.size();
-        }
-        //std::cout << "calcul moyenne trimestrielle sur " << vIndex.size() << " observations " << std::endl;
-        std::vector<double> m{b2,b3,b4,b8,b11,b12};
-        aRes->emplace(std::make_pair(tri,m));
-    }
-    return aRes;
-}
-
-void TS1PosTest::summaryByTriTest(){
-
-    std::cout << " TS1PosTest::summaryByTriTest() " << std::endl;
-    // on effectue une moyenne des radiations des bandes par trimestre
-    // en première approche, le plus simple ; sélection  pour chaques trimestres des dates qui tombent dans le trimestre puis moyenne de la radiation pour chaque bande
-    std::cout << "type;date;b2;b3;b4;b8;b5;b6;b7;b8A;b11;b12" << std::endl;
-    for (int tri(1);tri<5;tri++){
-        std::vector<int> vIndex=getDateIndexForTri(tri);
-        //std::cout << "calcul moyenne trimestrielle " << tri << " sur " << vIndex.size() << " observations " << std::endl;
-        double b2(0),b3(0),b4(0),b8(0),b8A(0),b5(0),b6(0),b7(0),b11(0),b12(0);
-        if (vIndex.size()>0){
-            for (int i : vIndex){
-                // je voudrai aussi les valeurs initiales!
-                std::cout << "o" << ";" << * mVDates.at(i) << ";" << mVB2.at(i) << ";" << mVB3.at(i) << ";" << mVB4.at(i) << ";" << mVB8.at(i)
-                          << ";" << mVB5.at(i) << ";" << mVB6.at(i) << ";" << mVB7.at(i) << ";" << mVB8A.at(i) << ";" << mVB11.at(i) << ";" << mVB12.at(i) << std::endl;
-                b2+=mVB2.at(i);
-                b3+=mVB3.at(i);
-                b4+=mVB4.at(i);
-                b8+=mVB8.at(i);
-
-
-                b5+=mVB5.at(i);
-                b6+=mVB6.at(i);
-                b7+=mVB7.at(i);
-                b8A+=mVB8A.at(i);
-                b11+=mVB11.at(i);
-                b12+=mVB12.at(i);
-            }
-            // calculer la moyenne
-            b2=b2/vIndex.size();
-            b3=b3/vIndex.size();
-            b4=b4/vIndex.size();
-            b8=b8/vIndex.size();
-
-            b5=b5/vIndex.size();
-            b6=b6/vIndex.size();
-            b7=b7/vIndex.size();
-            b8A=b8A/vIndex.size();
-            b11=b11/vIndex.size();
-            b12=b12/vIndex.size();
-        }
-        // Maintenant j'affiche ça dans la console ou je le met dans un dataframe pour affichage après?
-        std::cout << "m" << ";" << tri << ";" << b2 << ";" << b3 << ";" << b4 << ";" << b8 << ";" << b5 << ";" << b6 << ";" << b7 << ";" << b8A<< ";" << b11 << ";" << b12 << std::endl ;
-    }
-}
-
-std::vector<int> TS1PosTest::getDateIndexForTri(int trimestre){
-    std::vector<int> aRes;
-    int c(0);
-    int m0(((trimestre-1)*3)+1);
-    int m1(((trimestre-1)*3)+3);
-    for (year_month_day * d : mVDates){
-
-        if (d->month()>=month{m0} && d->month()<=month{m1}){
-            aRes.push_back(c);
-        }
-        c++;
-    }
-    return aRes;
-}
-
 int TS1Pos::getDelaisCoupe(int y, bool firstDate){
-    //if (mDebug){std::cout << "TS1Pos::getDelaisCoupe " << y << std::endl;}
 
     int aRes(0);
-
     year ay{y}, ayP1{y+1};
-
     if (mVRes.at(y)==4 | (mVRes.at(y)==2 && firstDate)){ // quand j'ai deux dates scolyté en fin d'année, il me met dans les résultats que c'est pas scolyté vu qu'il en faut 3 d'affilé Grr
 
         if(0){

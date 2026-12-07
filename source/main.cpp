@@ -39,7 +39,8 @@ int catalogueMode(1);
 extern bool doDelaisCoupe;
 extern bool doFirstDateSco;
 
-std::string d1("2016-01-01"),d2("2021-07-11");
+//std::string d1("2016-01-01"),d2("2021-07-11");
+
 
 int mergeEPSG(0);
 

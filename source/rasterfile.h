@@ -1,8 +1,7 @@
 #ifndef RASTERFILE_H
 #define RASTERFILE_H
 #include <boost/algorithm/string/replace.hpp>
-#include "cpl_conv.h" // for CPLMalloc()
-// pour les vecteurs
+#include "cpl_conv.h"
 #include "ogrsf_frmts.h"
 #include "gdal_utils.h"
 #include <numeric>
