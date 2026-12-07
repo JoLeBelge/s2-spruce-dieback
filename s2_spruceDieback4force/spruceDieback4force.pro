@@ -63,7 +63,6 @@ HEADERS += \
     ../../force/src/modules/cross-level/imagefuns-cl.h\
     ../../force/src/modules/cross-level/quality-cl.h\
     ../../force/src/modules/cross-level/warp-cl.h \
-    ../../force/src/modules/cross-level/runtimedata-cl.h \
 
 SOURCES += main.cpp \
     ../source/rasterfile.cpp \
