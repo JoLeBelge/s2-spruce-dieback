@@ -12,7 +12,7 @@
 #include <filesystem>
 
 
-int list_ard(int tx, int ty, sen_t *sen, par_hl_t *phl, dir_t *dir);
+//int list_ard(int tx, int ty, sen_t *sen, par_hl_t *phl, dir_t *dir);
 //extern std::string d1,d2;
 using namespace date;
 

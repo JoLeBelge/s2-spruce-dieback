@@ -33,9 +33,7 @@ HEADERS += \
     ../source/rasterfile.h \
     ../source/ts1pos.h \
     ../third-party/date/include/date/date.h\
- #   ../source/tuiles2OneDate.h \
     ardOneDate.h \
- #   ../source/tuiles2onedatesco.h\
     dc_barkbeetle.h\
     ../../force/src/modules/cross-level/alloc-cl.h\
     ../../force/src/modules/cross-level/cite-cl.h\
@@ -65,13 +63,12 @@ HEADERS += \
     ../../force/src/modules/cross-level/imagefuns-cl.h\
     ../../force/src/modules/cross-level/quality-cl.h\
     ../../force/src/modules/cross-level/warp-cl.h \
+    ../../force/src/modules/cross-level/runtimedata-cl.h \
 
 SOURCES += main.cpp \
     ../source/rasterfile.cpp \
     ../source/ts1pos.cpp \
     ardOneDate.cpp \
-#    ../source/tuiles2OneDate.cpp \
-#    ../source/tuiles2onedatesco.cpp \
     dc_barkbeetle.cpp \
     ../../force/src/modules/higher-level/param-hl.c \
 
