@@ -1,6 +1,8 @@
 #include "dc_barkbeetle.h"
 
+extern "C" {
 int list_ard(int tx, int ty, sen_t *sen, par_hl_t *phl, dir_t *dir);
+}
 bool mDebug(0);
 
 dcs::dcs(par_hl_t *param):phl(param)
