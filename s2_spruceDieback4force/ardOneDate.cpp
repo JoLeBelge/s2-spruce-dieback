@@ -10,9 +10,9 @@ double Ydebug(0);
 double seuilCR(1.7);
 extern bool mDebug;
 
-double lNIRa(865);
-double lSWIR1 = 1610;
-double lSWIR2 = 2190;
+double w1= 865;
+double w_ = 1610;
+double w2 = 2190;
 double a1(0.58880089);
 double b1(0.05537490);
 double b2 (-0.10809739);
@@ -50,8 +50,15 @@ void ardOneDate::computeNormaliseCR(){
 
         //std::string exp("im2b1/(im1b1+(1610-865)* ((im3b1-im1b1)/(2190-865)))");
         //std::string exp("127*im1b9/(im1b8+(1610-865)* ((im1b10-im1b8)/(2190-865)))");
-        std::string exp("50*im1b9/("+std::to_string(cr)+"*(im1b8+(1610-865)* ((im1b10-im1b8)/(2190-865))))");
-        std::string aCommand(path_otb+"otbcli_BandMathX -il "+fname+" -out '"+ getRasterCRnormName() + compr_otb+"' uint8 -exp '"+exp+"' -ram 5000 -progress 0");
+        //std::string exp("50*im1b9/("+std::to_string(cr)+"*(im1b8+(1610-865)* ((im1b10-im1b8)/(2190-865))))");
+        // ContRemSwir définition de force, pas le même indice que fordead, a l'air plus discriminant
+         /*tmp = (ard[t].dat[b1][p] * (w2 - w_) + 
+                 ard[t].dat[b2][p] * (w_ - w1)) / 
+                (w2 - w1);
+          ts->tss_[t][p] = (short)(ard[t].dat[b_][p] - tmp);
+          */
+        std::string exp("(50.0/"+std::to_string(cr)+")*(im1b9-(im1b8*"+std::to_string(w2-w_)+"+ im1b10*"+std::to_string(w_-w1)+")/"+std::to_string(w2-w1)+")");
+        std::string aCommand(path_otb+"otbcli_BandMathX -il "+fname+" -out '"+ getRasterCRnormName() + compr_otb+"' int16 -exp '"+exp+"' -ram 5000 -progress 0");
         std::cout << aCommand << std::endl;
         system(aCommand.c_str());
     }
@@ -104,7 +111,8 @@ void ardOneDate::masqueSpecifique(){
         //im 3 = r
         //im 4 = v
         // valeur 1 : ok - 2 : sol nu détection swir - 3 sol nul détection r+v
-        std::string exp("im2b1>0 ? 0 : im1b9>1250 and im1b1 < 600 and (im1b2+im1b3)>800 ? 2 : 1");
+        //std::string exp("im2b1>0 ? 0 : im1b9>1250 and im1b1 < 600 and (im1b2+im1b3)>800 ? 2 : 1");
+        std::string exp("im2b1>0 ? 0 : 1");
         std::string aCommand(path_otb+"otbcli_BandMathX -il "+fname+ " "+ aMaskCloud+" -out '"+ out + compr_otb+"' uint8 -exp '"+exp+"' -ram 5000 -progress 0");
         std::cout << aCommand << std::endl;
         system(aCommand.c_str());

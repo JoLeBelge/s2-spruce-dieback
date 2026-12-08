@@ -99,6 +99,10 @@ void readXML(std::string aXMLfile){
         cur_node = root_node->first_node("nbDaysStress");
         if (cur_node){nbDaysStress=std::stoi(cur_node->value());
             std::cout << "nombre de jour de stress premis : " << nbDaysStress << std::endl;} else {std::cout << " pas nbDaysStress dans fichier xml" << std::endl;}
+            
+        cur_node = root_node->first_node("srCR");
+        if (cur_node){seuilCR=std::stod(cur_node->value());} else {std::cout << " pas srCR dans fichier xml" << std::endl;}
+
 
         cur_node = root_node->first_node("harmo_a1");
         if (cur_node){a1=std::stod(cur_node->value());} else {std::cout << " pas harmo_a1 dans fichier xml" << std::endl;}

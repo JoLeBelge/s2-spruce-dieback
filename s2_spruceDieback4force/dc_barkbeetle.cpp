@@ -85,7 +85,7 @@ dc::dc(par_hl_t *param, int &x, int &y):phl(param), tileX(x), tileY(y)
     tulx= origin.getX() + tile_size*x;
     tuly= origin.getY() - tile_size*y;
 
-    for (int t=phl->date_range[0].year;t<phl->date_range[1].year;t++){
+    for (int t=phl->date_range[0].year;t<phl->date_range[1].year+1;t++){
         mYs.push_back(t);
     }
 
