@@ -85,7 +85,7 @@ void TS1Pos::analyse(){
 
     if (mPrintDetail){ std::cout << "après retour normale" << std::endl; printDetail();}
 
-    p =std::find(mVEtatFin.begin(), mVEtatFin.end(), 2);
+   if (0){ p =std::find(mVEtatFin.begin(), mVEtatFin.end(), 2);
     if (p != mVEtatFin.end()){
         std::vector<year_month_day> aVD;
         std::vector<int> aVE, aVDuree;
@@ -117,6 +117,8 @@ void TS1Pos::analyse(){
     }
 
      if (mPrintDetail){std::cout << "après 2ieme it de stress" << std::endl;printDetail();}
+     
+     }
 
     // avec les filtres ci-dessus, on peut avoir un arbre avec un stress passager en 2019 et un stress scolyte puis coupé en 2020; manque de cohérence. je refait un test
     // oui mais attention car si stress passagé un an, puis sain 2 an, puis scolyte 3 an ; yoyote sans cohérence non plus!

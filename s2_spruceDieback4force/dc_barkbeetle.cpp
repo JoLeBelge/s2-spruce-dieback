@@ -168,10 +168,10 @@ void dc::analyseTS(){
                     for (const ardOneDate * t : mVProdutsOK){
                         ts.add1Date(t->getymdPt(),t->scanLineCode[col]);
                     }
-                    if (c==412 && r==407){mPrintDetail=1;}
+                    if (col==412 && row==407){mPrintDetail=1;}
                     ts.nettoyer();
                     ts.analyse();
-                    if (c==412 && r==407){mPrintDetail=0;}
+                    if (col==412 && row==407){mPrintDetail=0;}
                     writeRes1pos(&ts);
 
                 }
