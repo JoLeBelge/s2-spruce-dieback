@@ -4,6 +4,7 @@ extern "C" {
 int list_ard(int tx, int ty, sen_t *sen, par_hl_t *phl, dir_t *dir);
 }
 bool mDebug(0);
+extern bool mPrintDetail;
 
 dcs::dcs(par_hl_t *param):phl(param)
 {
@@ -167,8 +168,10 @@ void dc::analyseTS(){
                     for (const ardOneDate * t : mVProdutsOK){
                         ts.add1Date(t->getymdPt(),t->scanLineCode[col]);
                     }
+                    if (c==412 && r==407){mPrintDetail=1;}
                     ts.nettoyer();
                     ts.analyse();
+                    if (c==412 && r==407){mPrintDetail=0;}
                     writeRes1pos(&ts);
 
                 }
